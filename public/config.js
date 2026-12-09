@@ -29,16 +29,15 @@ function defaultWispServer() {
 }
 
 const SEARCH_ENGINES = {
-	google: { name: "Google", url: "https://www.google.com/search?q=%s" },
+	bing: { name: "Bing", url: "https://www.bing.com/search?q=%s" },
 	brave: { name: "Brave", url: "https://search.brave.com/search?q=%s" },
 	duckduckgo: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=%s" },
-	bing: { name: "Bing", url: "https://www.bing.com/search?q=%s" },
 };
 
 const settings = {
 	get engine() {
 		const id = localStorage.getItem("nebula:engine");
-		return id in SEARCH_ENGINES ? id : "google";
+		return id in SEARCH_ENGINES ? id : "bing";
 	},
 	set engine(id) {
 		localStorage.setItem("nebula:engine", id);

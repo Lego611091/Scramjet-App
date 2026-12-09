@@ -161,7 +161,7 @@ document.getElementById("settings-open").addEventListener("click", () => {
 });
 
 document.getElementById("settings-reset").addEventListener("click", () => {
-	settingsEngine.value = "google";
+	settingsEngine.value = "bing";
 	settingsWisp.value = "";
 });
 
