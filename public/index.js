@@ -77,7 +77,33 @@ async function setupTransport() {
 	const wisp = settings.wisp;
 	if (activeWisp === wisp && (await connection.getTransport()) === transportUrl) return;
 	await connection.setTransport(transportUrl, [{ websocket: wisp }]);
+	await waitForTransport();
 	activeWisp = wisp;
+}
+
+/**
+ * libcurl finishes loading its WebAssembly in the background after the
+ * transport is set. A page requested before then hangs, so wait until a
+ * test request gets past the "not loaded yet" check. localhost is used
+ * because Wisp servers refuse it right away, so no real site is contacted.
+ */
+async function waitForTransport(timeoutMs = 30000) {
+	const client = new BareMux.BareClient();
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		try {
+			// Getting stuck on the network also means libcurl has loaded.
+			await Promise.race([
+				client.fetch("https://localhost/"),
+				new Promise((resolve) => setTimeout(resolve, 3000)),
+			]);
+			return;
+		} catch (err) {
+			if (!/not loaded/i.test(String(err))) return;
+		}
+		await new Promise((r) => setTimeout(r, 250));
+	}
+	throw new Error("The proxy engine took too long to load.");
 }
 
 async function open(url) {
