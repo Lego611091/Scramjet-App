@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta
@@ -7,21 +7,75 @@
 			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
 		/>
 		<title>Nebula Proxy | Error</title>
-		<base href="/" />
-		<link rel="shortcut icon" content="favicon.ico" />
-		<link rel="stylesheet" href="index.css" />
+		<!-- Styles are inline because this page can be shown at any URL depth. -->
+		<style>
+			body {
+				margin: 0;
+				min-height: 100vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				padding: 24px;
+				box-sizing: border-box;
+				text-align: center;
+				font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+				color: #ece8ff;
+				background:
+					radial-gradient(40% 35% at 25% 30%, rgba(139, 92, 246, 0.4), transparent 70%),
+					radial-gradient(35% 30% at 75% 70%, rgba(244, 114, 182, 0.3), transparent 70%),
+					#07041a;
+			}
+			h1 {
+				margin: 0;
+				font-size: 2.4rem;
+				background: linear-gradient(90deg, #c4b5fd, #f0abfc 45%, #7dd3fc);
+				-webkit-background-clip: text;
+				background-clip: text;
+				color: transparent;
+			}
+			p {
+				color: #a59cc9;
+			}
+			a {
+				color: #fff;
+				text-decoration: none;
+				padding: 10px 20px;
+				border-radius: 999px;
+				background: linear-gradient(135deg, #8b5cf6, #f472b6);
+			}
+			footer {
+				position: fixed;
+				bottom: 16px;
+				font-size: 0.85rem;
+				color: #a59cc9;
+			}
+			footer a {
+				background: none;
+				padding: 0;
+				color: #c4b5fd;
+			}
+		</style>
 	</head>
 
 	<body>
-		<div class="logo-wrapper left-margin">
-			<h1>Nebula Proxy | Error</h1>
-		</div>
-		<div class="desc left-margin">
-			<p>The server could not route your request.</p>
-		</div>
+		<h1>Lost in space</h1>
+		<p>The server could not route your request.</p>
+		<a id="home" href="/">Back to Nebula Proxy</a>
 		<footer>
-			<a title="License information" href="credits.html">Credits</a>
-			<span>Nebula Proxy &middot; Powered by Scramjet &copy; MW 2025</span>
+			Nebula Proxy &middot; Powered by Scramjet &copy; MW 2025 &middot;
+			<a id="credits" href="/credits.html">Credits</a>
 		</footer>
+		<script>
+			// On a GitHub Pages project site the app lives under /<repo>/
+			if (location.hostname.endsWith(".github.io")) {
+				const repo = location.pathname.split("/")[1];
+				if (repo) {
+					document.getElementById("home").href = "/" + repo + "/";
+					document.getElementById("credits").href = "/" + repo + "/credits.html";
+				}
+			}
+		</script>
 	</body>
 </html>

@@ -1,41 +1,68 @@
 "use strict";
-/**
- * @type {HTMLFormElement}
- */
+
 const form = document.getElementById("sj-form");
-/**
- * @type {HTMLInputElement}
- */
 const address = document.getElementById("sj-address");
-/**
- * @type {HTMLInputElement}
- */
-const searchEngine = document.getElementById("sj-search-engine");
-/**
- * @type {HTMLParagraphElement}
- */
+const engineSelect = document.getElementById("sj-search-engine");
 const error = document.getElementById("sj-error");
-/**
- * @type {HTMLPreElement}
- */
 const errorCode = document.getElementById("sj-error-code");
+
+const browser = document.getElementById("browser");
+const navForm = document.getElementById("nav-form");
+const navAddress = document.getElementById("nav-address");
 
 const { ScramjetController } = $scramjetLoadController();
 
 const scramjet = new ScramjetController({
+	prefix: BASE + "scramjet/",
 	files: {
-		wasm: "/scram/scramjet.wasm.wasm",
-		all: "/scram/scramjet.all.js",
-		sync: "/scram/scramjet.sync.js",
+		wasm: BASE + "scram/scramjet.wasm.wasm",
+		all: BASE + "scram/scramjet.all.js",
+		sync: BASE + "scram/scramjet.sync.js",
 	},
 });
 
 scramjet.init();
 
-const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+const connection = new BareMux.BareMuxConnection(BASE + "baremux/worker.js");
+const transportUrl = location.origin + BASE + "libcurl/index.mjs";
 
-form.addEventListener("submit", async (event) => {
-	event.preventDefault();
+/* ---------- Search engines ---------- */
+
+function fillEngineSelect(select) {
+	select.innerHTML = "";
+	for (const [id, engine] of Object.entries(SEARCH_ENGINES)) {
+		const option = document.createElement("option");
+		option.value = id;
+		option.textContent = engine.name;
+		select.append(option);
+	}
+	select.value = settings.engine;
+}
+
+fillEngineSelect(engineSelect);
+engineSelect.addEventListener("change", () => {
+	settings.engine = engineSelect.value;
+});
+
+function toUrl(input) {
+	return search(input.trim(), SEARCH_ENGINES[settings.engine].url);
+}
+
+/* ---------- Proxy ---------- */
+
+let frame = null;
+let activeWisp = null;
+
+async function setupTransport() {
+	const wisp = settings.wisp;
+	if (activeWisp === wisp && (await connection.getTransport()) === transportUrl) return;
+	await connection.setTransport(transportUrl, [{ websocket: wisp }]);
+	activeWisp = wisp;
+}
+
+async function open(url) {
+	error.textContent = "";
+	errorCode.textContent = "";
 
 	try {
 		await registerSW();
@@ -45,20 +72,144 @@ form.addEventListener("submit", async (event) => {
 		throw err;
 	}
 
-	const url = search(address.value, searchEngine.value);
-
-	let wispUrl =
-		(location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
-	if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
-		await connection.setTransport("/libcurl/index.mjs", [
-			{ websocket: wispUrl },
-		]);
+	try {
+		await setupTransport();
+	} catch (err) {
+		error.textContent = "Couldn't connect to the Wisp server. Check it in Settings.";
+		errorCode.textContent = err.toString();
+		throw err;
 	}
-	const frame = scramjet.createFrame();
-	frame.frame.id = "sj-frame";
-	document.body.appendChild(frame.frame);
+
+	if (!frame) {
+		frame = scramjet.createFrame();
+		frame.frame.id = "sj-frame";
+		browser.append(frame.frame);
+		frame.addEventListener("urlchange", (e) => {
+			navAddress.value = e.url;
+		});
+	}
+
+	browser.hidden = false;
+	document.body.classList.add("browsing");
+	navAddress.value = url;
 	frame.go(url);
+}
+
+function goHome() {
+	browser.hidden = true;
+	document.body.classList.remove("browsing");
+	if (frame) {
+		frame.frame.remove();
+		frame = null;
+	}
+	address.focus();
+}
+
+form.addEventListener("submit", (event) => {
+	event.preventDefault();
+	if (!address.value.trim()) return;
+	open(toUrl(address.value));
 });
+
+navForm.addEventListener("submit", (event) => {
+	event.preventDefault();
+	if (!navAddress.value.trim()) return;
+	open(toUrl(navAddress.value));
+});
+
+document.querySelectorAll(".quick button").forEach((btn) => {
+	btn.addEventListener("click", () => open(btn.dataset.url));
+});
+
+document.getElementById("nav-home").addEventListener("click", goHome);
+document.getElementById("nav-back").addEventListener("click", () => frame?.back());
+document.getElementById("nav-forward").addEventListener("click", () => frame?.forward());
+document.getElementById("nav-reload").addEventListener("click", () => frame?.reload());
+
+/* ---------- Settings ---------- */
+
+const dialog = document.getElementById("settings");
+const settingsEngine = document.getElementById("settings-engine");
+const settingsWisp = document.getElementById("settings-wisp");
+
+document.getElementById("settings-wisp-default").textContent = defaultWispServer();
+
+document.getElementById("settings-open").addEventListener("click", () => {
+	fillEngineSelect(settingsEngine);
+	settingsWisp.value = localStorage.getItem("nebula:wisp") || "";
+	dialog.showModal();
+});
+
+document.getElementById("settings-reset").addEventListener("click", () => {
+	settingsEngine.value = "google";
+	settingsWisp.value = "";
+});
+
+dialog.addEventListener("close", () => {
+	if (dialog.returnValue !== "save") return;
+	settings.engine = settingsEngine.value;
+	engineSelect.value = settings.engine;
+
+	const wisp = settingsWisp.value.trim();
+	if (wisp && !/^wss?:\/\//i.test(wisp)) {
+		error.textContent = "The Wisp server must start with wss:// or ws://";
+		return;
+	}
+	settings.wisp = wisp;
+});
+
+// Close the dialog when clicking the backdrop
+dialog.addEventListener("click", (e) => {
+	if (e.target === dialog) dialog.close();
+});
+
+/* ---------- Starfield ---------- */
+
+(function starfield() {
+	const canvas = document.getElementById("stars");
+	const ctx = canvas.getContext("2d");
+	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	let stars = [];
+
+	function resize() {
+		const dpr = Math.min(devicePixelRatio || 1, 2);
+		canvas.width = innerWidth * dpr;
+		canvas.height = innerHeight * dpr;
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		const count = Math.round((innerWidth * innerHeight) / 4000);
+		stars = Array.from({ length: count }, () => ({
+			x: Math.random() * innerWidth,
+			y: Math.random() * innerHeight,
+			r: Math.random() * 1.3 + 0.2,
+			phase: Math.random() * Math.PI * 2,
+			speed: Math.random() * 0.02 + 0.005,
+			drift: Math.random() * 0.08 + 0.02,
+		}));
+	}
+
+	function draw() {
+		ctx.clearRect(0, 0, innerWidth, innerHeight);
+		for (const s of stars) {
+			s.phase += s.speed;
+			if (!reduceMotion) {
+				s.x -= s.drift;
+				if (s.x < -2) s.x = innerWidth + 2;
+			}
+			ctx.globalAlpha = 0.45 + Math.sin(s.phase) * 0.4;
+			ctx.fillStyle = "#fff";
+			ctx.beginPath();
+			ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+			ctx.fill();
+		}
+		if (!document.body.classList.contains("browsing") && !reduceMotion) {
+			requestAnimationFrame(draw);
+		} else {
+			// Idle while browsing; resume when back home
+			setTimeout(() => requestAnimationFrame(draw), 500);
+		}
+	}
+
+	addEventListener("resize", resize);
+	resize();
+	draw();
+})();

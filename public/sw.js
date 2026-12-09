@@ -1,4 +1,5 @@
-importScripts("/scram/scramjet.all.js");
+// Load relative to this file so it works on a GitHub Pages subfolder too.
+importScripts("scram/scramjet.all.js");
 
 const { ScramjetServiceWorker } = $scramjetLoadWorker();
 const scramjet = new ScramjetServiceWorker();

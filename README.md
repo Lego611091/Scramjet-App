@@ -8,6 +8,29 @@ The demo implementation of <a href="https://github.com/MercuryWorkshop/scramjet"
 
 #### Refer to <a href="https://github.com/HeyPuter/browser.js">browser.js</a> where this project will now receive updates outside of just bypassing internet censorship.
 
+## Nebula Proxy
+
+This fork is themed as **Nebula Proxy**: a space-themed homepage, a search
+engine switcher (Google, Brave, DuckDuckGo, Bing), a browsing toolbar
+(home, back, forward, reload, address bar) and a Settings panel.
+
+### Deploy on GitHub Pages
+
+GitHub Pages only serves static files, so the site uses a remote
+[Wisp](https://github.com/MercuryWorkshop/wisp-protocol) server to carry
+traffic (default: `wss://wisp.mercurywork.shop/`, set in `public/config.js`).
+Visitors can change it in Settings.
+
+1. In the repo on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Push to `main` (or run the **Deploy to GitHub Pages** workflow by hand).
+3. The site appears at `https://<your-username>.github.io/Scramjet-App/`.
+
+To build the static site yourself: `pnpm build`, then serve `dist/`.
+
+If the public Wisp server is down or slow, host this repo's Node server
+(`pnpm start`) anywhere that supports WebSockets and enter
+`wss://<that-host>/wisp/` in Settings, or change `PUBLIC_WISP_SERVER`.
+
 ## Supported Sites
 
 Scramjet has CAPTCHA support! Some of the popular websites that Scramjet supports include:

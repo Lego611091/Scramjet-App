@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta
@@ -7,60 +7,114 @@
 			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
 		/>
 		<title>Nebula Proxy</title>
-
-		<link rel="shortcut icon" content="favicon.webp" />
-	
-		<script src="/scram/scramjet.all.js"></script>
-		<script src="/baremux/index.js"></script>
-		
+		<meta name="theme-color" content="#07041a" />
+		<link rel="icon" href="logo.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="index.css" />
+
+		<script src="config.js"></script>
+		<script src="scram/scramjet.all.js"></script>
+		<script src="baremux/index.js"></script>
 		<script src="register-sw.js" defer></script>
 		<script src="search.js" defer></script>
 		<script src="index.js" defer></script>
 	</head>
 
 	<body>
-		<div title="Nebula Proxy Logo" class="flex-center logo-wrapper header-center">
-			<img class="logo" src="sj.png" alt="Nebula Proxy" />
-			<h1>Nebula Proxy</h1>
-		</div>
-		<div class="flex-center desc left-margin">
-			<p>
-				Nebula Proxy is powered by Scramjet, an experimental interception based web proxy designed to
-				evade internet censorship, bypass arbitrary web browser restrictions and
-				innovate web proxy technologies.
-			</p>
+		<canvas id="stars" aria-hidden="true"></canvas>
+		<div class="nebula-glow" aria-hidden="true"></div>
+
+		<header class="topbar">
+			<button id="settings-open" class="icon-btn" title="Settings" aria-label="Settings">
+				<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+			</button>
+		</header>
+
+		<main class="hero">
+			<img class="logo" src="logo.svg" alt="" />
+			<h1 class="title">Nebula Proxy</h1>
+			<p class="tagline">Explore the web from beyond the stars.</p>
+
+			<form id="sj-form" class="search" autocomplete="off">
+				<label class="engine" title="Search engine">
+					<span class="sr-only">Search engine</span>
+					<select id="sj-search-engine"></select>
+				</label>
+				<input
+					id="sj-address"
+					type="text"
+					placeholder="Search or enter a URL"
+					aria-label="Search or enter a URL"
+					autofocus
+				/>
+				<button type="submit" class="go" aria-label="Go">
+					<svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+				</button>
+			</form>
+
+			<div class="quick">
+				<button type="button" data-url="https://www.youtube.com">YouTube</button>
+				<button type="button" data-url="https://www.reddit.com">Reddit</button>
+				<button type="button" data-url="https://discord.com/app">Discord</button>
+				<button type="button" data-url="https://open.spotify.com">Spotify</button>
+				<button type="button" data-url="https://en.wikipedia.org">Wikipedia</button>
+			</div>
+
+			<div class="error-box">
+				<p id="sj-error"></p>
+				<pre id="sj-error-code"></pre>
+			</div>
+		</main>
+
+		<footer>
+			<span>Nebula Proxy &middot; Powered by <a href="https://github.com/MercuryWorkshop/scramjet">Scramjet</a> &copy; MW 2025</span>
+			<span>
+				<a title="Source code for Nebula Proxy" href="https://github.com/Lego611091/Scramjet-App">GitHub</a>
+				&middot;
+				<a title="License information" href="credits.html">Credits</a>
+			</span>
+		</footer>
+
+		<!-- Browsing toolbar, shown while a site is open -->
+		<div id="browser" hidden>
+			<nav class="toolbar">
+				<button id="nav-home" class="icon-btn" title="Home" aria-label="Home">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+				</button>
+				<button id="nav-back" class="icon-btn" title="Back" aria-label="Back">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
+				</button>
+				<button id="nav-forward" class="icon-btn" title="Forward" aria-label="Forward">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+				</button>
+				<button id="nav-reload" class="icon-btn" title="Reload" aria-label="Reload">
+					<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+				</button>
+				<form id="nav-form" class="nav-url">
+					<input id="nav-address" type="text" aria-label="Address" autocomplete="off" />
+				</form>
+			</nav>
 		</div>
 
-		<form id="sj-form" class="flex-center">
-			<input
-				id="sj-search-engine"
-				value="https://www.google.com/search?q=%s"
-				type="hidden"
-			/>
-			<input id="sj-address" type="text" placeholder="Search the web freely" />
-		</form>
-		<div class="desc left-margin">
-			<p id="sj-error"></p>
-			<pre id="sj-error-code"></pre>
-		</div>
-		<footer>
-			<div>
-				<a
-					title="The Mercury Workshop GitHub organization"
-					href="https://github.com/MercuryWorkshop"
-					>Mercury Workshop</a
-				>
-				<a
-					title="Source code for Nebula Proxy"
-					href="https://github.com/Lego611091/Scramjet-App"
-					>GitHub</a
-				>
-				<a title="License information" href="credits.html">Credits</a>
-			</div>
-			<div>
-				<span>Nebula Proxy &middot; Powered by Scramjet &copy; MW 2025</span>
-			</div>
-		</footer>
+		<!-- Settings -->
+		<dialog id="settings">
+			<form method="dialog" class="settings-body">
+				<h2>Settings</h2>
+
+				<label for="settings-engine">Search engine</label>
+				<select id="settings-engine"></select>
+
+				<label for="settings-wisp">Wisp server</label>
+				<input id="settings-wisp" type="text" spellcheck="false" placeholder="wss://example.com/wisp/" />
+				<p class="hint">
+					The server that carries your traffic. Leave empty to use the default
+					(<code id="settings-wisp-default"></code>).
+				</p>
+
+				<div class="settings-actions">
+					<button type="button" id="settings-reset" class="ghost">Reset</button>
+					<button type="submit" id="settings-save" value="save" class="primary">Save</button>
+				</div>
+			</form>
+		</dialog>
 	</body>
 </html>
