@@ -39,13 +39,33 @@ function fillEngineSelect(select) {
 	select.value = settings.engine;
 }
 
+function updatePlaceholder() {
+	address.placeholder = "Search with " + SEARCH_ENGINES[settings.engine].name;
+}
+
 fillEngineSelect(engineSelect);
+updatePlaceholder();
 engineSelect.addEventListener("change", () => {
 	settings.engine = engineSelect.value;
+	updatePlaceholder();
 });
 
+/**
+ * Everything typed goes to the chosen search engine, even things that look
+ * like a website ("youtube.com"). The only exception is a full link that
+ * starts with http:// or https://, such as a pasted link or the address
+ * already shown in the toolbar, which opens directly.
+ */
 function toUrl(input) {
-	return search(input.trim(), SEARCH_ENGINES[settings.engine].url);
+	const text = input.trim();
+	if (/^https?:\/\/\S+$/i.test(text)) {
+		try {
+			return new URL(text).toString();
+		} catch {
+			// not a valid link; search for it instead
+		}
+	}
+	return SEARCH_ENGINES[settings.engine].url.replace("%s", encodeURIComponent(text));
 }
 
 /* ---------- Proxy ---------- */
@@ -149,6 +169,7 @@ dialog.addEventListener("close", () => {
 	if (dialog.returnValue !== "save") return;
 	settings.engine = settingsEngine.value;
 	engineSelect.value = settings.engine;
+	updatePlaceholder();
 
 	const wisp = settingsWisp.value.trim();
 	if (wisp && !/^wss?:\/\//i.test(wisp)) {
