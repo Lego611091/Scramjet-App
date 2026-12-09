@@ -161,7 +161,7 @@ document.getElementById("settings-open").addEventListener("click", () => {
 });
 
 document.getElementById("settings-reset").addEventListener("click", () => {
-	settingsEngine.value = "bing";
+	settingsEngine.value = "duckduckgo";
 	settingsWisp.value = "";
 });
 

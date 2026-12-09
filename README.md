@@ -11,7 +11,7 @@ The demo implementation of <a href="https://github.com/MercuryWorkshop/scramjet"
 ## Nebula Proxy
 
 This fork is themed as **Nebula Proxy**: a space-themed homepage, a search
-engine switcher (Bing, Brave, DuckDuckGo), a browsing toolbar
+engine switcher (DuckDuckGo, Bing, Brave), a browsing toolbar
 (home, back, forward, reload, address bar) and a Settings panel.
 
 ### Deploy on GitHub Pages
